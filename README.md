@@ -47,4 +47,4 @@ flowchart LR
 - Containers, production access, storage, and release checks: [Deployment guide](docs/DEPLOYMENT.md)
 - What went wrong when the number was right: [Portfolio case study](docs/CASE_STUDY.md)
 
-This is a single-operator portfolio release, not a multi-tenant service. Production requires a private login. It stores files and SQLite on one persistent volume; it is not intended to scale horizontally. Deterministic checks verify supported computations and structured facts, not every possible statement in free-form prose.
+This is a single-operator portfolio release, not a multi-tenant service. Production requires a private login. By default it stores files and SQLite on one volume. An optional Supabase mode uses Postgres and private object storage on a stateless host such as Render. The release is not intended to scale horizontally. Deterministic checks verify supported computations and structured facts, not every possible statement in free-form prose.

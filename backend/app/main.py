@@ -12,6 +12,7 @@ from app.api.routes_history import router as history_router
 from app.api.routes_reports import router as reports_router
 from app.api.routes_upload import router as upload_router
 from app.config import MULTIPART_OVERHEAD, Settings
+from app.services.cloud_persistence import validate_cloud_settings
 
 
 def credentials_match(value: str, settings: Settings) -> bool:
@@ -29,6 +30,7 @@ def credentials_match(value: str, settings: Settings) -> bool:
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
+    validate_cloud_settings()
     settings = settings or Settings.from_env()
     app = FastAPI(
         title="InsightOps AI API",

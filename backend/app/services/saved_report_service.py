@@ -1,7 +1,6 @@
 
 import json
 import re
-import sqlite3
 
 from contextlib import closing
 from datetime import datetime, timezone
@@ -11,6 +10,9 @@ from uuid import uuid4
 from app.services.analysis_history_service import (
     get_connection,
 )
+
+
+from app.services.cloud_persistence import cloud_enabled
 
 
 ID_PATTERN = re.compile(r"^[0-9a-f]{32}$")
@@ -28,6 +30,8 @@ def _connect(db_path: str | Path | None = None):
     existing P5-01 analysis history records.
     """
     connection = get_connection(db_path)
+    if db_path is None and cloud_enabled():
+        return connection
 
     try:
         connection.execute("PRAGMA foreign_keys = ON")
@@ -81,7 +85,7 @@ def save_reviewed_report(
     Save a server-generated reviewed insight.
 
     The report is linked to an existing verified
-    analysis stored in SQLite.
+    analysis stored in the configured database.
 
     Reports are saved as unpublished snapshots.
     """

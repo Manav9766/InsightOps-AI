@@ -1,10 +1,13 @@
+import os
 import re
+import tempfile
 import uuid
 from pathlib import Path
 
 from fastapi import UploadFile
 
 from app.config import DEFAULT_UPLOAD_LIMIT, storage_dir
+from app.services.cloud_persistence import cloud_enabled, load_object, save_object
 
 UPLOAD_DIR = storage_dir() / "uploads"
 UUID_PATTERN = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -59,10 +62,27 @@ def save_uploaded_file(file: UploadFile, max_bytes: int = DEFAULT_UPLOAD_LIMIT) 
     }
 
 
+def persist_validated_upload(file_path: Path) -> None:
+    if cloud_enabled():
+        save_object(file_path)
+
+
 def get_dataset_file_path(dataset_id: str) -> str:
     clean_id = validate_dataset_id(dataset_id)
     file_path = UPLOAD_DIR / f"{clean_id}.csv"
     if file_path.is_file():
+        return str(file_path)
+    if cloud_enabled():
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        fd, staging = tempfile.mkstemp(dir=UPLOAD_DIR)
+        os.close(fd)
+        staging_path = Path(staging)
+        try:
+            # The configured upload ceiling never exceeds this download safety cap.
+            load_object(file_path.name, staging_path, 20 * 1024 * 1024)
+            staging_path.replace(file_path)
+        finally:
+            staging_path.unlink(missing_ok=True)
         return str(file_path)
     # Keep data uploaded before v1 readable without a migration.
     old_path = next((entry for entry in UPLOAD_DIR.glob(f"{clean_id}_*") if entry.is_file() and entry.suffix.lower() == ".csv"), None)

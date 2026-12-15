@@ -1,6 +1,7 @@
 
 import re
-import sqlite3
+
+from app.services.cloud_persistence import PERSISTENCE_ERRORS
 
 from fastapi import APIRouter, HTTPException, Query
 
@@ -44,7 +45,7 @@ def get_analysis_history(
             detail=str(exc),
         ) from exc
 
-    except (sqlite3.Error, OSError) as exc:
+    except PERSISTENCE_ERRORS as exc:
         raise HTTPException(
             status_code=503,
             detail="Analysis history storage is unavailable.",
@@ -78,7 +79,7 @@ def get_analysis_history_detail(
             detail="Saved analysis not found.",
         ) from exc
 
-    except (sqlite3.Error, OSError) as exc:
+    except PERSISTENCE_ERRORS as exc:
         raise HTTPException(
             status_code=503,
             detail="Analysis history storage is unavailable.",

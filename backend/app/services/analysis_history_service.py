@@ -12,6 +12,7 @@ from app.services.file_service import (
 
 
 from app.config import storage_dir
+from app.services.cloud_persistence import cloud_enabled, connect_postgres
 
 DEFAULT_DB_PATH = storage_dir() / "insightops_history.db"
 
@@ -73,11 +74,14 @@ def initialize_history_db(
 
 def get_connection(
     db_path: str | Path | None = None,
-) -> sqlite3.Connection:
+):
     """
     Open a database connection after ensuring
     the schema exists.
     """
+    if db_path is None and cloud_enabled():
+        return connect_postgres()
+
     path = initialize_history_db(db_path)
 
     connection = sqlite3.connect(

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: insightops-ai
+    runtime: docker
+    plan: free
+    branch: phase-6-release
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: off
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: INSIGHTOPS_USERNAME
+        value: operator
+      - key: INSIGHTOPS_PASSWORD
+        sync: false
+      - key: INSIGHTOPS_ALLOWED_ORIGINS
+        sync: false
+      - key: INSIGHTOPS_STORAGE_BACKEND
+        value: supabase
+      - key: INSIGHTOPS_DATABASE_URL
+        sync: false
+      - key: INSIGHTOPS_SUPABASE_URL
+        sync: false
+      - key: INSIGHTOPS_SUPABASE_SECRET_KEY
+        sync: false
+      - key: INSIGHTOPS_SUPABASE_BUCKET
+        value: insightops-datasets
