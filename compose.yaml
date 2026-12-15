@@ -1,0 +1,19 @@
+services:
+  insightops:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      INSIGHTOPS_USERNAME: ${INSIGHTOPS_USERNAME:?Set an operator username in .env}
+      INSIGHTOPS_PASSWORD: ${INSIGHTOPS_PASSWORD:?Set a strong random password in .env}
+      INSIGHTOPS_ALLOWED_ORIGINS: ${INSIGHTOPS_ALLOWED_ORIGINS:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      INSIGHTOPS_MAX_UPLOAD_BYTES: ${INSIGHTOPS_MAX_UPLOAD_BYTES:-5242880}
+    volumes:
+      - insightops-data:/app/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  insightops-data:

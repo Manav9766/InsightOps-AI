@@ -1,84 +1,54 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+import logging
+from pathlib import Path
 
-from app.services.file_service import save_uploaded_file, get_dataset_file_path
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+
+from app.services.file_service import UploadTooLarge, get_dataset_file_path, save_uploaded_file
 from app.services.profiling_service import profile_dataset
 
 router = APIRouter(tags=["Upload"])
+logger = logging.getLogger(__name__)
 
 
 @router.post("/upload/csv")
-def upload_csv(file: UploadFile = File(...)):
-    """
-    Uploads a CSV file, saves it locally, and returns a dataset profile.
-    """
+def upload_csv(request: Request, file: UploadFile = File(...)):
+    """Upload a bounded CSV and return its shape and sample."""
+    stored_path = None
     try:
-        file_metadata = save_uploaded_file(file)
-        dataset_profile = profile_dataset(file_metadata["file_path"])
+        metadata = save_uploaded_file(file, request.app.state.settings.upload_limit)
+        stored_path = Path(metadata.pop("file_path"))
+        profile = profile_dataset(str(stored_path))
+    except UploadTooLarge as exc:
+        raise HTTPException(413, "CSV upload exceeds the size limit.") from exc
+    except ValueError as exc:
+        if stored_path:
+            stored_path.unlink(missing_ok=True)
+        raise HTTPException(400, str(exc) if stored_path is None else "Could not read a valid CSV with data.") from exc
+    except Exception as exc:
+        if stored_path:
+            stored_path.unlink(missing_ok=True)
+        logger.error("CSV upload failed (%s).", type(exc).__name__)
+        raise HTTPException(500, "Could not process the CSV.") from exc
+    return {"message": "CSV uploaded and profiled successfully.", "dataset": metadata, "profile": profile}
 
-        return {
-            "message": "CSV uploaded and profiled successfully.",
-            "dataset": {
-                "dataset_id": file_metadata["dataset_id"],
-                "original_filename": file_metadata["original_filename"],
-                "stored_filename": file_metadata["stored_filename"],
-                "file_path": file_metadata["file_path"],
-            },
-            "profile": dataset_profile,
-        }
 
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unexpected server error: {str(e)}"
-        )
+def load_profile(dataset_id: str):
+    try:
+        return profile_dataset(get_dataset_file_path(dataset_id))
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "Dataset not found.") from exc
+    except ValueError as exc:
+        raise HTTPException(400, "Invalid dataset or unreadable CSV.") from exc
+    except Exception as exc:
+        logger.error("Dataset profiling failed (%s).", type(exc).__name__)
+        raise HTTPException(500, "Could not profile the dataset.") from exc
 
 
 @router.get("/datasets/{dataset_id}/profile")
 def get_dataset_profile(dataset_id: str):
-    """
-    Returns the profile for an already uploaded dataset.
-    """
-    try:
-        file_path = get_dataset_file_path(dataset_id)
-        dataset_profile = profile_dataset(file_path)
-
-        return {
-            "dataset_id": dataset_id,
-            "profile": dataset_profile,
-        }
-
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unexpected server error: {str(e)}"
-        )
+    return {"dataset_id": dataset_id, "profile": load_profile(dataset_id)}
 
 
 @router.get("/datasets/{dataset_id}/preview")
 def get_dataset_preview(dataset_id: str):
-    """
-    Returns the first 10 rows of an uploaded dataset.
-    """
-    try:
-        file_path = get_dataset_file_path(dataset_id)
-        dataset_profile = profile_dataset(file_path)
-
-        return {
-            "dataset_id": dataset_id,
-            "preview_rows": dataset_profile["preview_rows"],
-        }
-
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unexpected server error: {str(e)}"
-        )
+    return {"dataset_id": dataset_id, "preview_rows": load_profile(dataset_id)["preview_rows"]}

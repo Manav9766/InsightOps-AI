@@ -1,3 +1,4 @@
+import logging
 import sqlite3
 
 from fastapi import APIRouter, HTTPException
@@ -31,6 +32,7 @@ from app.services.saved_report_service import (
     save_reviewed_report,
 )
 router = APIRouter(tags=["Analysis"])
+logger = logging.getLogger(__name__)
 
 
 @router.post("/analysis/plan")
@@ -100,10 +102,8 @@ def ask_dataset_question(request: AnalysisQuestionRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unexpected server error: {str(e)}"
-        )
+        logger.error("Rule-based analysis failed (%s).", type(e).__name__)
+        raise HTTPException(500, "Analysis failed.") from e
 
 
 @router.post("/analysis/execute")

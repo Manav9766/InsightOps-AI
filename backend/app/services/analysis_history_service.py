@@ -11,11 +11,9 @@ from app.services.file_service import (
 )
 
 
-APP_DIR = Path(__file__).resolve().parents[1]
+from app.config import storage_dir
 
-DEFAULT_DB_PATH = (
-    APP_DIR / "storage" / "insightops_history.db"
-)
+DEFAULT_DB_PATH = storage_dir() / "insightops_history.db"
 
 
 def initialize_history_db(

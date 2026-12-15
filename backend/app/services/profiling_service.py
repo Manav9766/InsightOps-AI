@@ -79,6 +79,8 @@ def profile_dataset(file_path: str) -> dict:
         raise ValueError(f"Failed to read CSV file: {str(e)}")
 
     rows, columns = df.shape
+    if not rows or not columns:
+        raise ValueError("CSV must contain at least one data row.")
 
     data_types = {
         column: str(dtype)
