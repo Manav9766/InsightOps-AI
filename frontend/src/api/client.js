@@ -150,3 +150,12 @@ export async function getSavedBusinessReport(
 
   return response.data;
 }
+
+
+export function getHtmlReportDownloadUrl(reportId) {
+  return `${API_BASE_URL}/analysis/reports/${encodeURIComponent(reportId)}/export/html`;
+}
+
+export function getPdfReportDownloadUrl(reportId) {
+  return `${API_BASE_URL}/analysis/reports/${encodeURIComponent(reportId)}/export/pdf`;
+}

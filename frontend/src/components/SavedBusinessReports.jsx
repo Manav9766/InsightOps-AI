@@ -12,6 +12,8 @@ import {
   listSavedBusinessReports,
   getSavedBusinessReport,
   getAnalysisError,
+  getHtmlReportDownloadUrl,
+  getPdfReportDownloadUrl,
 } from "../api/client";
 
 
@@ -207,15 +209,33 @@ function SavedBusinessReports({ refreshToken = 0 }) {
                   </td>
 
                   <td>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleOpenReport(report.report_id)
-                      }
-                      disabled={opening}
-                    >
-                      Open Report
-                    </button>
+                    <div className="saved-report-actions">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleOpenReport(report.report_id)
+                        }
+                        disabled={opening}
+                      >
+                        Open Report
+                      </button>
+
+                      <a
+                        className="report-download-link"
+                        href={getHtmlReportDownloadUrl(
+                          report.report_id
+                        )}
+                      >
+                        Download HTML
+                      </a>
+
+                      <a
+                        className="report-download-link"
+                        href={getPdfReportDownloadUrl(report.report_id)}
+                      >
+                        Download PDF
+                      </a>
+                    </div>
                   </td>
                 </tr>
               ))}
