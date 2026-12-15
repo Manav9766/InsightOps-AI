@@ -1,6 +1,7 @@
 
 import re
-import sqlite3
+
+from app.services.cloud_persistence import PERSISTENCE_ERRORS
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import HTMLResponse, Response
@@ -51,7 +52,7 @@ def get_reports(
             detail=str(exc),
         ) from exc
 
-    except (sqlite3.Error, OSError) as exc:
+    except PERSISTENCE_ERRORS as exc:
         raise HTTPException(
             status_code=503,
             detail="Saved report storage is unavailable.",
@@ -101,7 +102,7 @@ def export_saved_report_html(report_id: str):
             ),
         ) from exc
 
-    except (sqlite3.Error, OSError) as exc:
+    except PERSISTENCE_ERRORS as exc:
         raise HTTPException(
             status_code=503,
             detail="Saved report storage is unavailable.",
@@ -141,7 +142,7 @@ def get_report_detail(report_id: str):
             detail=str(exc),
         ) from exc
 
-    except (sqlite3.Error, OSError) as exc:
+    except PERSISTENCE_ERRORS as exc:
         raise HTTPException(
             status_code=503,
             detail="Saved report storage is unavailable.",
@@ -197,7 +198,7 @@ def export_saved_report_pdf(report_id: str):
             ),
         ) from exc
 
-    except (sqlite3.Error, OSError) as exc:
+    except PERSISTENCE_ERRORS as exc:
         raise HTTPException(
             status_code=503,
             detail="Saved report storage is unavailable.",

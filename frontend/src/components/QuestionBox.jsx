@@ -1,9 +1,11 @@
+import { Icon } from "./WorkspaceChrome";
 
 function QuestionBox({
   datasetId,
   question,
   setQuestion,
   plannerMode,
+  aiAvailable,
   setPlannerMode,
   onAnalyze,
   isAnalyzing,
@@ -15,7 +17,8 @@ function QuestionBox({
   }
 
   return (
-    <section className="card">
+    <section className="card question-panel">
+      <span className="panel-icon"><Icon name="question" /></span>
       <h2>Ask a Business Question</h2>
 
       <p className="muted">
@@ -37,7 +40,7 @@ function QuestionBox({
               plannerMode === "ai" ? "active" : ""
             }`}
             aria-pressed={plannerMode === "ai"}
-            disabled={isAnalyzing}
+            disabled={isAnalyzing || !aiAvailable}
             onClick={() => setPlannerMode("ai")}
           >
             AI Planner
@@ -59,7 +62,9 @@ function QuestionBox({
         <p className="muted planner-description">
           {plannerMode === "ai"
             ? "OpenAI interprets your question and generates a validated analysis plan. Pandas performs the calculations."
-            : "Uses the existing rule-based planner without making an OpenAI API request."}
+            : aiAvailable
+              ? "Uses the rule-based planner without making an OpenAI API request."
+              : "This instance uses the rule-based planner. The AI planner requires a server key."}
         </p>
       </div>
 
@@ -89,7 +94,7 @@ function QuestionBox({
         >
           {isAnalyzing
             ? "Analyzing..."
-            : "Analyze"}
+            : <>Analyze <Icon name="arrow" size={16} /></>}
         </button>
 
         {isAnalyzing && (

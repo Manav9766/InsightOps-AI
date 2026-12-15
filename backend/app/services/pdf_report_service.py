@@ -4,6 +4,8 @@ Only saved data is used. No pandas execution, model calls, web assets or JS.
 """
 from __future__ import annotations
 
+from app.services.report_presentation import safe_narrative_summary
+
 from io import BytesIO
 import json
 import math
@@ -242,14 +244,19 @@ class EvidenceChart(Flowable):
 
 
 def build_saved_report_pdf(saved_report: dict, saved_analysis: dict) -> bytes:
-    """Return PDF bytes from two persisted SQLite records; never recomputes results."""
+    """Return PDF bytes from two persisted records; never recomputes results."""
     report, analysis = _validate_saved_data(saved_report, saved_analysis)
+    safe_summary = safe_narrative_summary(report, saved_report.get("insight_status"))
+    title = (
+        (report["insight_draft"].get("headline") or saved_report.get("title") or "Business insight report")
+        if safe_summary else "Verified analysis and narrative review"
+    )
     regular, bold = _font_family()
     output = BytesIO()
     doc = SimpleDocTemplate(
         output, pagesize=A4, rightMargin=43, leftMargin=43,
         topMargin=53, bottomMargin=49,
-        title=str(saved_report.get("title") or "InsightOps AI business report"),
+        title=str(title),
         author="InsightOps AI",
         subject="Evidence-grounded unpublished business intelligence draft",
         pageCompression=1,
@@ -326,7 +333,6 @@ def build_saved_report_pdf(saved_report: dict, saved_analysis: dict) -> bytes:
     claims = report.get("claim_verification") or {}
     review = report["narrative_review"]
     coverage = report.get("evidence_coverage") or {}
-    title = str(draft.get("headline") or saved_report.get("title") or "Business insight report")
     story = []
 
     story.append(_paragraph("INSIGHTOPS AI  /  EVIDENCE-GROUNDED INTELLIGENCE", styles["small"]))
@@ -348,8 +354,15 @@ def build_saved_report_pdf(saved_report: dict, saved_analysis: dict) -> bytes:
     for key, value in meta:
         story.append(_paragraph(f"{key}: {value or '-'}", styles["small"]))
 
-    section("Executive summary (AI-generated)")
-    story.append(_paragraph(draft.get("observation") or "No observation provided.", styles["body"]))
+    if safe_summary:
+        section("Executive summary (AI-generated)")
+        story.append(_paragraph(draft.get("observation") or "No observation provided.", styles["body"]))
+    else:
+        section("AI narrative withheld")
+        story.append(_paragraph(
+            "The draft did not pass verification and is not presented as a business conclusion. "
+            "The original text appears only in the review log below.", styles["body"]
+        ))
     section("Computed answer")
     story.append(_paragraph(analysis.get("answer") or "Not available.", styles["body"]))
     section("Verification overview")
@@ -394,7 +407,7 @@ def build_saved_report_pdf(saved_report: dict, saved_analysis: dict) -> bytes:
         section("Rejected or unsupported claims")
         item_list([f"{x.get('reason', 'Rejected')} (claim #{x.get('claim_index', '?')})" for x in rejected])
 
-    section("AI-reviewed business narrative")
+    section("AI-reviewed business narrative" if safe_summary else "Narrative review log (unapproved source text)")
     section_titles = {"headline": "Headline", "observation": "Observation", "business_implication": "Business implication"}
     for entry in review.get("sections") or []:
         if not isinstance(entry, dict):

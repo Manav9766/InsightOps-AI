@@ -3,6 +3,8 @@ import json
 import math
 from html import escape
 
+from app.services.report_presentation import safe_narrative_summary
+
 
 def _text(value):
     return escape("—" if value is None else str(value), quote=True)
@@ -132,7 +134,14 @@ def render_saved_report_html(saved_report: dict, saved_analysis: dict) -> str:
     coverage = review.get('evidence_coverage') or {}
     facts = claims.get('verified_facts') or []
     sections = {s.get('section'): s for s in narrative.get('sections', []) if isinstance(s, dict)}
-    title = saved_report.get('title') or 'Untitled business report'
+    safe_summary = safe_narrative_summary(review, saved_report.get('insight_status'))
+    title = (saved_report.get('title') or 'Untitled business report') if safe_summary else 'Verified analysis and narrative review'
+    summary_title = 'Executive summary (AI-generated)' if safe_summary else 'AI narrative withheld'
+    summary = draft.get('observation') if safe_summary else (
+        'The draft did not pass verification and is not presented as a business conclusion. '
+        'The original text is shown only in the review log below.'
+    )
+    review_heading = 'AI-reviewed narrative' if safe_summary else 'Narrative review log (unapproved source text)'
     fact_html = ''.join(f'<li>{_text(f.get("statement"))} <span class="muted">(Evidence: {_text(f.get("evidence_id"))})</span></li>' for f in facts if isinstance(f, dict)) or '<li>No structured facts independently confirmed.</li>'
     parts = []
     for key, heading in [('headline', 'Headline'), ('observation', 'Observation'), ('business_implication', 'Business implication')]:
@@ -198,8 +207,10 @@ li {{ margin:5px 0; }}
 <p><strong>Report status</strong><br>{_text(saved_report.get('insight_status'))}</p>
 <p><strong>Narrative review</strong><br>{_text(saved_report.get('review_status'))}</p>
 </div>
-<h2>Executive summary</h2>
-<p>{_text(draft.get('observation'))}</p>
+<h2>{_text(summary_title)}</h2>
+<p>{_text(summary)}</p>
+<h2>Computed answer</h2>
+<p>{_text(analysis.get('answer'))}</p>
 <h2>Verification overview</h2>
 <div class="section"><p>{_text(coverage_text)}</p><p class="muted">Verification applies to structured calculations and explicit factual claims. Narrative classifications are AI-assisted.</p></div>
 <h2>Chart from saved analysis</h2>
@@ -207,7 +218,7 @@ li {{ margin:5px 0; }}
 {_chart_svg(analysis.get('chart'))}
 <h2>Verified numerical findings</h2>
 <ul>{fact_html}</ul>
-<h2>AI-reviewed narrative</h2>
+<h2>{_text(review_heading)}</h2>
 {''.join(parts)}
 <h2>Supporting calculation table</h2>
 {_table(source_table)}

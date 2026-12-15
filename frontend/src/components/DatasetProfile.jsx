@@ -1,84 +1,49 @@
 function DatasetProfile({ profile, dataset }) {
   if (!profile) return null;
 
+  const columnSections = [
+    ["Identifier Columns", profile.identifier_columns],
+    ["Metric Columns", profile.metric_columns],
+    ["Numeric Columns", profile.numeric_columns],
+    ["Categorical Columns", profile.categorical_columns],
+    ["Date-like Columns", profile.date_like_columns],
+  ];
+
   return (
-    <section className="card">
+    <section className="card dataset-profile">
+      <p className="section-kicker">SOURCE</p>
       <h2>Dataset Profile</h2>
+      {dataset?.original_filename && <p className="dataset-name">{dataset.original_filename}</p>}
+      <dl className="dataset-metrics">
+        <div><dt>Rows</dt><dd>{profile.rows}</dd></div>
+        <div><dt>Columns</dt><dd>{profile.columns}</dd></div>
+        <div><dt>Duplicates</dt><dd>{profile.duplicate_rows}</dd></div>
+      </dl>
 
-      {dataset && (
-        <div className="info-grid">
-          <div>
-            <strong>Dataset ID</strong>
-            <p>{dataset.dataset_id}</p>
+      <details className="evidence-details">
+        <summary>Column types &amp; quality</summary>
+        <div className="evidence-content">
+          {dataset?.dataset_id && <p className="dataset-id"><strong>Dataset ID</strong><br />{dataset.dataset_id}</p>}
+          {columnSections.map(([label, columns]) => (
+            <div key={label} className="column-section">
+              <h3>{label}</h3><p>{columns?.join(", ") || "None"}</p>
+            </div>
+          ))}
+          <h3>Missing Values</h3>
+          <div className="table-wrapper">
+            <table>
+              <thead><tr><th scope="col">Column</th><th scope="col">Missing</th><th scope="col">Missing %</th></tr></thead>
+              <tbody>
+                {Object.keys(profile.missing_values || {}).map((column) => (
+                  <tr key={column}>
+                    <td>{column}</td><td>{profile.missing_values[column]}</td><td>{profile.missing_percentages[column]}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <div>
-            <strong>File Name</strong>
-            <p>{dataset.original_filename}</p>
-          </div>
         </div>
-      )}
-
-      <div className="info-grid">
-        <div>
-          <strong>Rows</strong>
-          <p>{profile.rows}</p>
-        </div>
-        <div>
-          <strong>Columns</strong>
-          <p>{profile.columns}</p>
-        </div>
-        <div>
-          <strong>Duplicate Rows</strong>
-          <p>{profile.duplicate_rows}</p>
-        </div>
-      </div>
-
-      <div className="column-section">
-        <h3>Identifier Columns</h3>
-        <p>{profile.identifier_columns?.join(", ") || "None"}</p>
-      </div>
-
-      <div className="column-section">
-        <h3>Metric Columns</h3>
-        <p>{profile.metric_columns?.join(", ") || "None"}</p>
-      </div>
-
-      <div className="column-section">
-        <h3>Numeric Columns</h3>
-        <p>{profile.numeric_columns?.join(", ") || "None"}</p>
-      </div>
-
-      <div className="column-section">
-        <h3>Categorical Columns</h3>
-        <p>{profile.categorical_columns?.join(", ") || "None"}</p>
-      </div>
-
-      <div className="column-section">
-        <h3>Date-like Columns</h3>
-        <p>{profile.date_like_columns?.join(", ") || "None"}</p>
-      </div>
-
-      <div className="column-section">
-        <h3>Missing Values</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Column</th>
-              <th>Missing Count</th>
-              <th>Missing %</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.keys(profile.missing_values || {}).map((column) => (
-              <tr key={column}>
-                <td>{column}</td>
-                <td>{profile.missing_values[column]}</td>
-                <td>{profile.missing_percentages[column]}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      </details>
     </section>
   );
 }

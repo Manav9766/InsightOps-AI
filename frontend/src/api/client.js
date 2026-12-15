@@ -3,7 +3,13 @@ import axios from "axios";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  "http://127.0.0.1:8000/api";
+  "/api";
+
+
+export async function getCapabilities(signal) {
+  const response = await axios.get(`${API_BASE_URL}/capabilities`, { signal });
+  return response.data;
+}
 
 
 export async function uploadCsv(file) {

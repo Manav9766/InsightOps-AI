@@ -1,4 +1,6 @@
-import sqlite3
+import logging
+
+from app.services.cloud_persistence import PERSISTENCE_ERRORS
 
 from fastapi import APIRouter, HTTPException
 
@@ -31,6 +33,7 @@ from app.services.saved_report_service import (
     save_reviewed_report,
 )
 router = APIRouter(tags=["Analysis"])
+logger = logging.getLogger(__name__)
 
 
 @router.post("/analysis/plan")
@@ -74,6 +77,9 @@ def preview_llm_analysis_plan(
             detail="AI planning service is unavailable.",
         )
 
+    except PERSISTENCE_ERRORS as exc:
+        raise HTTPException(503, "Dataset storage is unavailable.") from exc
+
     except RuntimeError:
         raise HTTPException(
             status_code=503,
@@ -99,11 +105,12 @@ def ask_dataset_question(request: AnalysisQuestionRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+    except PERSISTENCE_ERRORS as exc:
+        raise HTTPException(503, "Dataset storage is unavailable.") from exc
+
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Unexpected server error: {str(e)}"
-        )
+        logger.error("Rule-based analysis failed (%s).", type(e).__name__)
+        raise HTTPException(500, "Analysis failed.") from e
 
 
 @router.post("/analysis/execute")
@@ -137,7 +144,7 @@ def execute_llm_analysis(
             detail="Dataset not found.",
         )
 
-    except (sqlite3.Error, OSError) as exc:
+    except PERSISTENCE_ERRORS as exc:
         raise HTTPException(
             status_code=503,
             detail="Persistent analysis storage is unavailable.",
@@ -192,6 +199,9 @@ def preview_insight_draft(
             status_code=502,
             detail="AI insight generation is unavailable.",
         )
+
+    except PERSISTENCE_ERRORS as exc:
+        raise HTTPException(503, "Dataset storage is unavailable.") from exc
 
     except RuntimeError:
         raise HTTPException(
@@ -255,7 +265,7 @@ def review_generated_insight(
             detail="Dataset not found.",
         )
 
-    except (sqlite3.Error, OSError) as exc:
+    except PERSISTENCE_ERRORS as exc:
         raise HTTPException(
             status_code=503,
             detail="Saved report storage is unavailable.",
