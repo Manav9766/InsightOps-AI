@@ -1,3 +1,4 @@
+import { Icon } from "./WorkspaceChrome";
 
 function QuestionBox({
   datasetId,
@@ -16,7 +17,8 @@ function QuestionBox({
   }
 
   return (
-    <section className="card">
+    <section className="card question-panel">
+      <span className="panel-icon"><Icon name="question" /></span>
       <h2>Ask a Business Question</h2>
 
       <p className="muted">
@@ -92,7 +94,7 @@ function QuestionBox({
         >
           {isAnalyzing
             ? "Analyzing..."
-            : "Analyze"}
+            : <>Analyze <Icon name="arrow" size={16} /></>}
         </button>
 
         {isAnalyzing && (

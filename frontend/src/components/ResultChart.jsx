@@ -19,19 +19,19 @@ function ResultChart({ chart }) {
 
   if (chart.type === "bar") {
     return (
-      <div className="result-box">
+      <div className="result-box chart-panel">
         <h3>{chart.title}</h3>
 
         <div className="chart-container">
-          <ResponsiveContainer width="100%" height={320}>
+          <ResponsiveContainer width="100%" height={228}>
             <BarChart data={chart.data}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey={chart.x_key} />
-              <YAxis />
+              <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 4" />
+              <XAxis dataKey={chart.x_key} tick={{ fill: "var(--muted)", fontSize: 11 }} tickLine={false} axisLine={false} />
+              <YAxis width={42} tick={{ fill: "var(--muted)", fontSize: 11 }} tickLine={false} axisLine={false} />
               <Tooltip />
               <Bar
                 dataKey={chart.y_key}
-                fill="var(--chart-bar)"
+                fill="var(--chart-bar)" radius={[5, 5, 0, 0]} maxBarSize={46}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -42,19 +42,21 @@ function ResultChart({ chart }) {
 
   if (chart.type === "line") {
     return (
-      <div className="result-box">
+      <div className="result-box chart-panel">
         <h3>{chart.title}</h3>
 
         <div className="chart-container">
-          <ResponsiveContainer width="100%" height={320}>
+          <ResponsiveContainer width="100%" height={228}>
             <LineChart data={chart.data}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey={chart.x_key} />
-              <YAxis />
+              <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 4" />
+              <XAxis dataKey={chart.x_key} tick={{ fill: "var(--muted)", fontSize: 11 }} tickLine={false} axisLine={false} />
+              <YAxis width={42} tick={{ fill: "var(--muted)", fontSize: 11 }} tickLine={false} axisLine={false} />
               <Tooltip />
 
               <Line
                 type="monotone"
+                stroke="var(--chart-bar)"
+                strokeWidth={3}
                 dataKey={chart.y_key}
               />
             </LineChart>
@@ -66,13 +68,13 @@ function ResultChart({ chart }) {
 
   if (chart.type === "histogram") {
     return (
-      <div className="result-box">
+      <div className="result-box chart-panel">
         <h3>{chart.title}</h3>
 
         <div className="chart-container">
-          <ResponsiveContainer width="100%" height={320}>
+          <ResponsiveContainer width="100%" height={228}>
             <BarChart data={chart.data}>
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 4" />
               <XAxis
                 dataKey={chart.x_key}
                 angle={-20}
@@ -83,7 +85,7 @@ function ResultChart({ chart }) {
               <Tooltip />
               <Bar
                 dataKey={chart.y_key}
-                fill="var(--chart-bar)"
+                fill="var(--chart-bar)" radius={[5, 5, 0, 0]} maxBarSize={46}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -93,13 +95,13 @@ function ResultChart({ chart }) {
   }
   if (chart.type === "scatter") {
   return (
-    <div className="result-box">
+    <div className="result-box chart-panel">
       <h3>{chart.title}</h3>
 
       <div className="chart-container">
-        <ResponsiveContainer width="100%" height={320}>
+        <ResponsiveContainer width="100%" height={228}>
           <ScatterChart>
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 4" />
 
             <XAxis
               type="number"
@@ -115,7 +117,7 @@ function ResultChart({ chart }) {
 
             <Tooltip cursor={{ strokeDasharray: "3 3" }} />
 
-            <Scatter data={chart.data} />
+            <Scatter data={chart.data} fill="var(--chart-bar)" />
           </ScatterChart>
         </ResponsiveContainer>
       </div>

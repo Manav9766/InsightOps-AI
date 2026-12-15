@@ -6,11 +6,11 @@ InsightOps AI turns CSV files into business answers you can check. Ask a questio
 
 ## See it in action
 
-[Watch the captioned walkthrough](docs/media/InsightOps-AI-Walkthrough.mp4) · [Open the sample PDF](docs/media/InsightOps-AI-Sample-Verification-Report.pdf) · [Read the engineering case study](docs/CASE_STUDY.md)
+[See the current workspace in action](docs/media/InsightOps-User-Walkthrough.mp4) · [Watch the longer technical walkthrough](docs/media/InsightOps-AI-Walkthrough.mp4) · [Open the sample PDF](docs/media/InsightOps-AI-Sample-Verification-Report.pdf) · [Read the engineering case study](docs/CASE_STUDY.md)
 
 ![The app computes North's revenue as 110.25 from a synthetic sales CSV](docs/media/analysis-preview.webp)
 
-The walkthrough uses a synthetic dataset and labels simulated AI responses. Python performs the real calculations and review checks. The deployed app is operator-protected; the video and sample report do not require access to it.
+Both walkthroughs use synthetic data. The longer recording uses the earlier layout and labels simulated AI responses. Python performs the real calculations and review checks. The deployed app is operator-protected; the video and sample report do not require access to it.
 
 ## Run locally
 

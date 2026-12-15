@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getAnalysisError, uploadCsv } from "../api/client";
+import { Icon } from "./WorkspaceChrome";
 
 function DatasetUpload({ onUploadSuccess }) {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -30,10 +31,15 @@ function DatasetUpload({ onUploadSuccess }) {
   }
 
   return (
-    <section className="card" aria-busy={isUploading}>
+    <section className="card dataset-source" aria-busy={isUploading}>
+      <span className="panel-icon"><Icon name="dataset" /></span>
       <h2>Upload Dataset</h2>
-      <p className="muted">Upload your own CSV or try a small synthetic sales dataset.</p>
+      <p className="muted">Choose a CSV to analyze, or start with the included sample.</p>
 
+      <button className="sample-action" type="button" onClick={() => handleUpload(true)} disabled={isUploading}>
+        Try sample CSV <Icon name="arrow" size={16} />
+      </button>
+      <div className="upload-separator"><span>or use your data</span></div>
       <div className="upload-row">
         <input
           type="file"
@@ -43,11 +49,8 @@ function DatasetUpload({ onUploadSuccess }) {
           onChange={(event) => setSelectedFile(event.target.files[0] ?? null)}
         />
 
-        <button type="button" onClick={() => handleUpload()} disabled={isUploading || !selectedFile}>
+        <button className="secondary-action" type="button" onClick={() => handleUpload()} disabled={isUploading || !selectedFile}>
           {isUploading ? "Uploading…" : "Upload CSV"}
-        </button>
-        <button type="button" onClick={() => handleUpload(true)} disabled={isUploading}>
-          Try sample CSV
         </button>
       </div>
 
