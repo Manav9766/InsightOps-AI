@@ -1,5 +1,6 @@
 import base64
 import binascii
+import os
 import secrets
 
 from fastapi import FastAPI, Request
@@ -85,6 +86,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.api_route("/health", methods=["GET", "HEAD"], include_in_schema=False)
     def health_check():
         return {"status": "ok", "service": "insightops-ai-backend"}
+
+    @app.get("/api/capabilities")
+    def capabilities():
+        # Never expose the value or shape of a server credential.
+        return {"ai_planner": bool(os.getenv("OPENAI_API_KEY", "").strip())}
 
     if settings.static_dir:
         app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="web")

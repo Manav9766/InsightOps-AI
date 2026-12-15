@@ -13,6 +13,7 @@ import SavedBusinessReports from "./components/SavedBusinessReports";
 
 import {
   askDatasetQuestion,
+  getCapabilities,
   reviewDatasetInsight,
   getAnalysisError,
 } from "./api/client";
@@ -23,7 +24,8 @@ function App() {
   const [profile, setProfile] = useState(null);
 
   const [question, setQuestion] = useState("");
-  const [plannerMode, setPlannerMode] = useState("ai");
+  const [plannerMode, setPlannerMode] = useState("rule");
+  const [aiAvailable, setAiAvailable] = useState(false);
 
   const [analysisResult, setAnalysisResult] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -33,13 +35,26 @@ function App() {
   const [isReviewing, setIsReviewing] = useState(false);
   const [insightError, setInsightError] = useState("");
   const [reportsRefreshToken, setReportsRefreshToken] = useState(0);
+  const [historyRefreshToken, setHistoryRefreshToken] = useState(0);
 
   const insightRequest = useRef(null);
   const activeRequest = useRef(null);
 
 
   useEffect(() => {
+    const capabilitiesRequest = new AbortController();
+    getCapabilities(capabilitiesRequest.signal)
+      .then((capabilities) => {
+        if (!capabilitiesRequest.signal.aborted) {
+          setAiAvailable(capabilities.ai_planner === true);
+        }
+      })
+      .catch(() => {
+        // A missing capability response never enables paid calls.
+      });
+
     return () => {
+      capabilitiesRequest.abort();
       activeRequest.current?.abort();
       insightRequest.current?.abort();
     };
@@ -113,7 +128,7 @@ function App() {
 
 
   function handlePlannerModeChange(newMode) {
-    if (isAnalyzing) return;
+    if (isAnalyzing || (newMode === "ai" && !aiAvailable)) return;
 
     cancelActiveInsightReview();
 
@@ -155,6 +170,7 @@ function App() {
 
       if (activeRequest.current === controller) {
         setAnalysisResult(result);
+        if (result.analysis_id) setHistoryRefreshToken((value) => value + 1);
       }
 
     } catch (err) {
@@ -257,13 +273,12 @@ function App() {
         <p className="eyebrow">InsightOps AI</p>
 
         <h1>
-          Agentic Data Analyst & Business Intelligence Platform
+          CSV analysis you can check
         </h1>
 
         <p>
-          Upload a dataset, inspect its profile, ask
-          business questions, and receive computed
-          results backed by pandas.
+          Ask a business question and see the pandas result,
+          supporting rows, and calculation behind the answer.
         </p>
       </header>
 
@@ -290,6 +305,7 @@ function App() {
         question={question}
         setQuestion={handleQuestionChange}
         plannerMode={plannerMode}
+        aiAvailable={aiAvailable}
         setPlannerMode={handlePlannerModeChange}
         onAnalyze={handleAnalyze}
         isAnalyzing={isAnalyzing}
@@ -309,7 +325,7 @@ function App() {
         onReview={handleReviewInsight}
       />
 
-      <AnalysisHistory />
+      <AnalysisHistory refreshToken={historyRefreshToken} />
 
       <SavedBusinessReports refreshToken={reportsRefreshToken} />
     </main>

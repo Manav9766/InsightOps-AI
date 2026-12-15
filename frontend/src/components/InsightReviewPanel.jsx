@@ -459,8 +459,7 @@ function InsightReviewPanel({
           )}
 
           <p className="review-publication-notice">
-            Preview only. This insight has not been
-            approved for publication or export.
+            Private review only. Downloaded snapshots are not approved for publication.
           </p>
         </>
       )}

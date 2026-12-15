@@ -4,6 +4,7 @@ function QuestionBox({
   question,
   setQuestion,
   plannerMode,
+  aiAvailable,
   setPlannerMode,
   onAnalyze,
   isAnalyzing,
@@ -37,7 +38,7 @@ function QuestionBox({
               plannerMode === "ai" ? "active" : ""
             }`}
             aria-pressed={plannerMode === "ai"}
-            disabled={isAnalyzing}
+            disabled={isAnalyzing || !aiAvailable}
             onClick={() => setPlannerMode("ai")}
           >
             AI Planner
@@ -59,7 +60,9 @@ function QuestionBox({
         <p className="muted planner-description">
           {plannerMode === "ai"
             ? "OpenAI interprets your question and generates a validated analysis plan. Pandas performs the calculations."
-            : "Uses the existing rule-based planner without making an OpenAI API request."}
+            : aiAvailable
+              ? "Uses the rule-based planner without making an OpenAI API request."
+              : "This instance uses the rule-based planner. The AI planner requires a server key."}
         </p>
       </div>
 

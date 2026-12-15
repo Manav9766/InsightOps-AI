@@ -10,7 +10,7 @@ import {
 } from "../api/client";
 
 
-function AnalysisHistory() {
+function AnalysisHistory({ refreshToken = 0 }) {
   const [records, setRecords] = useState([]);
   const [selectedRecord, setSelectedRecord] = useState(null);
 
@@ -70,7 +70,7 @@ function AnalysisHistory() {
       listRequest.current?.abort();
       detailRequest.current?.abort();
     };
-  }, [loadHistory]);
+  }, [loadHistory, refreshToken]);
 
 
   async function handleOpenAnalysis(analysisId) {

@@ -6,6 +6,12 @@ const API_BASE_URL =
   "/api";
 
 
+export async function getCapabilities(signal) {
+  const response = await axios.get(`${API_BASE_URL}/capabilities`, { signal });
+  return response.data;
+}
+
+
 export async function uploadCsv(file) {
   const formData = new FormData();
   formData.append("file", file);
